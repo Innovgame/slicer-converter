@@ -1,6 +1,79 @@
 import { expect, test } from "@playwright/test";
 import { loadFixtureFile } from "../support/fixture-files";
 
+test("shows both telemetry readouts without clipping at 1280px / 1280 像素下完整显示两端遥测", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Not now", exact: true }).click();
+    await expect(page.locator("#statusMsg")).toContainText("Ready", { timeout: 30_000 });
+    await loadFixtureFile(page, "sample.goo", "GOO");
+    const canvas = page.locator("#previewCanvas");
+    await expect(canvas).toHaveAttribute("data-preview-layer", "0");
+    await canvas.hover();
+
+    const telemetry = page.locator(".sc-pixel-status");
+    await expect(telemetry).toBeVisible();
+    await expect(telemetry).toContainText(/64 × 64 · 68\.04 × \d+\.\d{2} mm/);
+    await expect(telemetry.locator(".sc-pixel-readout")).toHaveText(
+        /X \d+ × Y \d+ · -?\d+\.\d{2} × -?\d+\.\d{2} mm · grey \d+/
+    );
+    await expect
+        .poll(() =>
+            telemetry.evaluate((element) => {
+                const band = element.getBoundingClientRect();
+                return Array.from(element.children, (readout) => {
+                    const range = document.createRange();
+                    range.selectNodeContents(readout);
+                    const text = range.getBoundingClientRect();
+                    const bounds = readout.getBoundingClientRect();
+                    return (
+                        text.left >= Math.max(band.left, bounds.left) &&
+                        text.right <= Math.min(band.right, bounds.right)
+                    );
+                });
+            })
+        )
+        .toEqual([true, true]);
+});
+
+test("repaints the plate outline with the current theme / 切换主题后重绘构建板边缘", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Not now", exact: true }).click();
+    await expect(page.locator("#statusMsg")).toContainText("Ready", { timeout: 30_000 });
+    await loadFixtureFile(page, "sample.goo", "GOO");
+    const canvas = page.locator("#previewCanvas");
+    await expect(canvas).toHaveAttribute("data-preview-layer", "0");
+    const readEdge = () =>
+        canvas.evaluate((element: HTMLCanvasElement) => {
+            const x = Math.round(Number(element.dataset.offsetX) * devicePixelRatio);
+            const y = Math.floor(element.height / 2);
+            const context = element.getContext("2d")!;
+            const [red, , , alpha, , , , bitmapAlpha] = context.getImageData(x - 1, y, 2, 1).data;
+            return {
+                red,
+                alpha,
+                bitmapAlpha,
+                width: element.width,
+                height: element.height,
+                zoom: element.dataset.zoom
+            };
+        });
+    const darkEdge = await readEdge();
+    expect(darkEdge.red).toBeGreaterThan(200);
+    expect(darkEdge.alpha).toBeCloseTo(46, 0);
+    expect(darkEdge.bitmapAlpha).toBe(255);
+    await page.getByRole("button", { name: "Switch to light theme" }).click();
+    await expect.poll(readEdge).toMatchObject({
+        alpha: 51,
+        bitmapAlpha: 255,
+        width: darkEdge.width,
+        height: darkEdge.height,
+        zoom: darkEdge.zoom
+    });
+    expect((await readEdge()).red).toBeLessThan(60);
+});
+
 for (const dpr of [1, 2, 3]) {
     test.describe(`Pixel grid at DPR ${dpr} / DPR ${dpr} 像素网格`, () => {
         test.use({ deviceScaleFactor: dpr, viewport: { width: 390, height: 844 } });

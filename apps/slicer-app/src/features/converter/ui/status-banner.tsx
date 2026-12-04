@@ -105,7 +105,7 @@ function MobileStatus({ id, status, converting = false, progress }: StatusBanner
                 aria-controls={expanded ? `${id}-details` : undefined}
                 onClick={() => setExpanded((value) => !value)}
             >
-                <Icon className="sc-status-icon" aria-hidden="true" />
+                <Icon className="sc-status-icon" aria-hidden="true" size={14} strokeWidth={1.5} />
                 <span>{summary}</span>
             </button>
             {expanded && (
@@ -125,7 +125,7 @@ function MobileStatus({ id, status, converting = false, progress }: StatusBanner
                                 triggerRef.current?.focus();
                             }}
                         >
-                            <X aria-hidden="true" />
+                            <X aria-hidden="true" size={16} strokeWidth={1.5} />
                         </button>
                     </header>
                     <p>{detail}</p>

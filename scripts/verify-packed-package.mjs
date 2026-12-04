@@ -9,12 +9,17 @@ const outputRoot = path.resolve(process.env.SC_PACK_SMOKE_OUTPUT ?? path.join(tm
 const packageRoot = path.join(repoRoot, "packages/slicer-wasm");
 mkdirSync(outputRoot, { recursive: true });
 const consumerRoot = mkdtempSync(path.join(outputRoot, "consumer-"));
-const npm = process.platform === "win32" ? "npm.cmd" : "npm";
+// Run the bundled npm CLI directly on Windows because execFileSync cannot launch npm.cmd without a shell.
+const [npm, ...npmArgs] =
+    process.platform === "win32"
+        ? [process.execPath, path.join(path.dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js")]
+        : ["npm"];
 const npmOptions = { encoding: "utf8", shell: false, maxBuffer: 4 * 1024 * 1024 };
 const packed = JSON.parse(
     execFileSync(
         npm,
         [
+            ...npmArgs,
             "pack",
             "--ignore-scripts",
             "--json",
@@ -35,6 +40,7 @@ writeFileSync(
 execFileSync(
     npm,
     [
+        ...npmArgs,
         "install",
         "--offline",
         "--ignore-scripts",

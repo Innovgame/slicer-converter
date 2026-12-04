@@ -72,6 +72,7 @@ export function PreviewPanel({
     const displayedLayer = dragLayer?.header === parsedHeader ? dragLayer.index : selectedLayer;
     const totalLayers = parsedHeader?.layers.length ?? 0;
     const visible = totalLayers > 0;
+    const emptyPreviewIsButton = !mobile?.isMobile && Boolean(onBrowseFile);
     const plate = plateFrom(parsedHeader, previewImage);
     const sliderMax = Math.max(totalLayers - 1, 0);
     const railPosition = sliderMax === 0 ? 0 : (displayedLayer / sliderMax) * 100;
@@ -258,17 +259,44 @@ export function PreviewPanel({
     return (
         <div className="sc-viewport-fill">
             {visible ? null : (
-                <div className="sc-slice-empty">
-                    <div className="sc-empty-mark">
-                        <LayersIcon />
+                <div
+                    className={onBrowseFile ? "sc-slice-empty is-interactive" : "sc-slice-empty"}
+                    role={emptyPreviewIsButton ? "button" : undefined}
+                    aria-label={emptyPreviewIsButton ? t("preview.browse") : undefined}
+                    tabIndex={emptyPreviewIsButton ? 0 : undefined}
+                    onClick={onBrowseFile ? () => onBrowseFile() : undefined}
+                    onKeyDown={
+                        emptyPreviewIsButton
+                            ? (event) => {
+                                  if (event.key === "Enter" || event.key === " ") {
+                                      event.preventDefault();
+                                      if (!event.repeat) {
+                                          onBrowseFile?.();
+                                      }
+                                  }
+                              }
+                            : undefined
+                    }
+                >
+                    <div className="sc-slice-standby">
+                        <div className="sc-empty-mark">
+                            <LayersIcon size={20} />
+                        </div>
+                        <p className="sc-empty-title">{t("preview.title")}</p>
+                        <p className="sc-empty-copy">{t(mobile?.isMobile ? "mobile.previewEmpty" : "preview.empty")}</p>
+                        {mobile?.isMobile && (
+                            <button
+                                className="sc-mobile-open-file"
+                                type="button"
+                                onClick={(event) => {
+                                    event.stopPropagation();
+                                    onBrowseFile?.();
+                                }}
+                            >
+                                {t("mobile.openFile")}
+                            </button>
+                        )}
                     </div>
-                    <p className="sc-empty-title">{t("preview.title")}</p>
-                    <p className="sc-empty-copy">{t(mobile?.isMobile ? "mobile.previewEmpty" : "preview.empty")}</p>
-                    {mobile?.isMobile && (
-                        <button className="sc-mobile-open-file" onClick={onBrowseFile}>
-                            {t("mobile.openFile")}
-                        </button>
-                    )}
                 </div>
             )}
             <section
@@ -316,8 +344,10 @@ export function PreviewPanel({
                                     onClick={() => mobile?.openDrawer("export")}
                                     className="sc-mobile-export-button"
                                 >
+                                    <span className="sc-dial-action-mark">
+                                        <ChevronUpIcon />
+                                    </span>
                                     {converting ? t("progress.converting") : t("export.title")}
-                                    <ChevronUpIcon />
                                 </button>
                             </div>
                         </div>

@@ -1,4 +1,4 @@
-import { CircleHelp, Languages, Sun } from "lucide-react";
+import { Languages, Sun } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { useTheme } from "../../../app/providers";
@@ -27,7 +27,9 @@ export function SettingsPanel({ help }: { help: ReactNode }) {
                 <h3 className="sc-mobile-only">{t("mobile.interface")}</h3>
                 <div className="sc-settings-list sc-mobile-only">
                     <div className="sc-settings-row sc-mobile-only">
-                        <Sun aria-hidden="true" />
+                        <span className="sc-settings-mark" aria-hidden="true">
+                            <Sun size={18} strokeWidth={1.5} />
+                        </span>
                         <span>{t("mobile.appearance")}</span>
                         <div
                             role="group"
@@ -44,7 +46,9 @@ export function SettingsPanel({ help }: { help: ReactNode }) {
                         </div>
                     </div>
                     <div className="sc-settings-row sc-mobile-only">
-                        <Languages aria-hidden="true" />
+                        <span className="sc-settings-mark" aria-hidden="true">
+                            <Languages size={18} strokeWidth={1.5} />
+                        </span>
                         <span>{t("mobile.language")}</span>
                         <div
                             role="group"
@@ -76,17 +80,14 @@ export function SettingsPanel({ help }: { help: ReactNode }) {
             </section>
             <section className="sc-settings-help">
                 <h3 className="sc-mobile-only">{t("mobile.help")}</h3>
-                <div className="sc-settings-tour">
-                    <CircleHelp className="sc-mobile-only" aria-hidden="true" />
-                    {help}
-                </div>
+                <div className="sc-settings-tour">{help}</div>
             </section>
             <section className="sc-settings-project">
                 <h3 className="sc-mobile-only">{t("mobile.project")}</h3>
                 <ProjectLinks />
             </section>
             <p className="sc-settings-version sc-mobile-only">
-                {t("app.title")} · <VersionBadge />
+                {t("app.title")} · <VersionBadge className="sc-app-version" />
             </p>
         </div>
     );

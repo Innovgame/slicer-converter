@@ -84,3 +84,21 @@ test("opens a narrow standalone settings page and localizes navigation / 窄屏�
     await expect(page.getByRole("link", { name: "报告问题", exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 });
+
+test("keeps the layer center reachable in short landscape / 扁横屏下可直接操作层图中心", async ({ page }) => {
+    await page.setViewportSize({ width: 667, height: 375 });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Not now", exact: true }).click();
+    await expect(page.locator("#statusMsg")).toContainText("Ready", { timeout: 30_000 });
+    await loadFixtureFile(page, "sample.goo", "GOO");
+    const canvas = page.locator("#previewCanvas");
+    await expect(canvas).toHaveAttribute("data-preview-layer", "0");
+    expect(
+        await canvas.evaluate((element) => {
+            const bounds = element.getBoundingClientRect();
+            return document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2) === element;
+        })
+    ).toBe(true);
+    await page.getByRole("button", { name: "Enter pure canvas" }).click();
+    await expect(page.getByRole("button", { name: "Exit pure canvas" })).toBeFocused();
+});

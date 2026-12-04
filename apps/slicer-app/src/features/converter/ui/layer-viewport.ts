@@ -1,6 +1,7 @@
 import type { PreviewImageState } from "../model/use-converter-controller";
 
 const MAX_LAYER_ZOOM = 128;
+const DEFAULT_PLATE_RING = "rgba(236, 239, 244, 0.18)";
 
 /**
  * @zh 层图像素对应的构建板毫米参数。原点在板心，图像 Y=0 为顶边，对齐 PrintLab 切片预览。
@@ -105,12 +106,14 @@ export function formatLayerHeight(value: number): string {
 export class LayerViewport {
     private readonly source = document.createElement("canvas");
     /**
-     * @zh 缓冲画布完成层图与网格合成；屏幕画布只接收完整像素帧。
-     * @en Composites the layer and grid in a buffer; the visible canvas receives only complete pixel frames.
+     * @zh 缓冲画布合成层图、网格和板边。屏幕画布只接收完整像素帧。
+     * @en Composites the layer, grid and plate edge in a buffer. The visible canvas receives complete frames.
      */
     private readonly frameCanvas = document.createElement("canvas");
     private readonly events = new AbortController();
     private readonly observer: ResizeObserver | null;
+    private readonly themeObserver: MutationObserver;
+    private plateRingColor = DEFAULT_PLATE_RING;
     private image: DisplayedLayer | undefined;
     private frame: number | undefined;
     private disposed = false;
@@ -156,6 +159,12 @@ export class LayerViewport {
         window.addEventListener("resize", this.resize, options);
         this.observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(this.resize);
         this.observer?.observe(canvas);
+        this.themeObserver = new MutationObserver(this.updatePlateRing);
+        this.themeObserver.observe(canvas.ownerDocument.documentElement, {
+            attributes: true,
+            attributeFilter: ["data-theme"]
+        });
+        this.updatePlateRing();
         this.resize();
     }
 
@@ -324,6 +333,7 @@ export class LayerViewport {
         this.disposed = true;
         this.events.abort();
         this.observer?.disconnect();
+        this.themeObserver.disconnect();
         this.endDrag();
         if (this.frame !== undefined) {
             window.cancelAnimationFrame(this.frame);
@@ -375,6 +385,14 @@ export class LayerViewport {
         });
     }
 
+    private readonly updatePlateRing = (): void => {
+        const color = getComputedStyle(this.canvas).getPropertyValue("--sc-stage-plate-ring").trim();
+        const next = color || DEFAULT_PLATE_RING;
+        if (next === this.plateRingColor) return;
+        this.plateRingColor = next;
+        if (this.image) this.invalidate();
+    };
+
     private draw(): void {
         if (this.frameCanvas.width !== this.canvas.width) this.frameCanvas.width = this.canvas.width;
         if (this.frameCanvas.height !== this.canvas.height) this.frameCanvas.height = this.canvas.height;
@@ -409,9 +427,10 @@ export class LayerViewport {
                     (right - left) * pixelWidth,
                     (bottom - top) * pixelHeight
                 );
-            }
-            if (gridVisible) {
-                this.drawGrid(context, image);
+                if (gridVisible) {
+                    this.drawGrid(context, image);
+                }
+                this.drawPlateRing(context, image.plate);
             }
         }
         const target = this.canvas.getContext("2d");
@@ -452,10 +471,23 @@ export class LayerViewport {
             context.moveTo(0, screen);
             context.lineTo(this.width, screen);
         }
-        context.strokeStyle = "rgba(112, 112, 112, 0.85)";
+        context.strokeStyle = "rgba(128, 128, 128, 0.88)";
         context.lineWidth = 1;
         context.stroke();
         context.restore();
+    }
+
+    private drawPlateRing(context: CanvasRenderingContext2D, plate: LayerPlate): void {
+        const snap = (position: number) => Math.round(position * this.dpr) / this.dpr;
+        const left = snap(this.offsetX);
+        const top = snap(this.offsetY);
+        const right = snap(this.offsetX + plate.nativeWidth * this.scale);
+        const bottom = snap(this.offsetY + plate.nativeHeight * this.scale);
+        context.lineWidth = 1;
+        context.strokeStyle = DEFAULT_PLATE_RING;
+        context.strokeStyle = this.plateRingColor;
+        // Place the stroke outside the bitmap so it preserves the edge pixels.
+        context.strokeRect(left - 0.5, top - 0.5, right - left + 1, bottom - top + 1);
     }
 
     private snapshot(): LayerViewportState {

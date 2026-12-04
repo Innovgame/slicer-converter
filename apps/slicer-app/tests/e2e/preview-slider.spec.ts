@@ -95,7 +95,7 @@ test.describe("preview and layer slider / 预览与图层滑块", () => {
                 const input = document.querySelector<HTMLInputElement>("#layerSlider")!;
                 const bounds = input.getBoundingClientRect();
                 const readout = document.querySelector(".sc-rail-copy")!.getBoundingClientRect();
-                const thumbHeight = 14;
+                const thumbHeight = 8;
                 const ratio = Number(input.value) / Number(input.max);
                 const thumbY = bounds.bottom - thumbHeight / 2 - ratio * (bounds.height - thumbHeight);
                 return Math.abs((readout.top + readout.bottom) / 2 - thumbY);

@@ -74,6 +74,7 @@
     },
     "preview": {
         "title": "Layer preview",
+        "browse": "Layer preview, choose a slicer file",
         "empty": "Open a slicer file to inspect exposure layers. Drop files in the Source column to start.",
         "canvasHelp": "Scroll to zoom, drag to pan. 0 fits the window, 1 is 1:1 pixels.",
         "layerHeight": "Layer height",

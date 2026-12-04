@@ -78,16 +78,20 @@ export function ConvertPanel({
                 <FileIcon />
                 {t("export.output")}
             </p>
-            <label htmlFor="slicerConverterFileName" className="sc-label">
-                {t("export.fileName")}
-            </label>
-            <div className="sc-filename">
-                <input
-                    id="slicerConverterFileName"
-                    value={outputFileName}
-                    onChange={(event) => onOutputFileNameChange(event.target.value)}
-                />
-                <span>{outputExtension ? `.${outputExtension}` : ""}</span>
+            <div className="sc-field">
+                <label htmlFor="slicerConverterFileName" className="sc-label">
+                    {t("export.fileName")}
+                </label>
+                <div className="sc-filename">
+                    <input
+                        id="slicerConverterFileName"
+                        value={outputFileName}
+                        onChange={(event) => onOutputFileNameChange(event.target.value)}
+                    />
+                    <span title={outputExtension ? `.${outputExtension}` : undefined}>
+                        {outputExtension ? `.${outputExtension}` : ""}
+                    </span>
+                </div>
             </div>
         </div>
     );
@@ -97,57 +101,61 @@ export function ConvertPanel({
                 <SlidersIcon />
                 {t("export.target")}
             </p>
-            <label htmlFor="slicerConverterFormat" className="sc-label">
-                {t("common.format")}
-            </label>
-            <select
-                id="slicerConverterFormat"
-                value={slicerConverterSelection?.format.id ?? ""}
-                onChange={(event) => onSelectSlicerConverterFormat(event.target.value)}
-                className="sc-select"
-            >
-                {slicerConverterMatrix.map((format) => (
-                    <option key={format.id} value={format.id}>
-                        {format.name}
-                    </option>
-                ))}
-            </select>
-
-            <label htmlFor="slicerConverterSuffix" className="sc-label">
-                {t("export.suffix")}
-            </label>
-            <select
-                id="slicerConverterSuffix"
-                value={slicerConverterSelection?.suffix.id ?? ""}
-                onChange={(event) => onSelectSlicerConverterSuffix(event.target.value)}
-                className="sc-select"
-            >
-                {(slicerConverterSelection?.format.suffixes ?? []).map((suffix) => (
-                    <option key={suffix.id} value={suffix.id}>
-                        {suffix.name}
-                    </option>
-                ))}
-            </select>
-
-            {hasSlicerConverterVersionOptions ? (
-                <>
-                    <label htmlFor="slicerConverterVersion" className="sc-label">
-                        {t("export.version")}
+            <div className="sc-target-fields">
+                <div className="sc-field">
+                    <label htmlFor="slicerConverterFormat" className="sc-label">
+                        {t("common.format")}
                     </label>
                     <select
-                        id="slicerConverterVersion"
-                        value={slicerConverterSelection?.version.id ?? ""}
-                        onChange={(event) => onSelectSlicerConverterVersion(event.target.value)}
+                        id="slicerConverterFormat"
+                        value={slicerConverterSelection?.format.id ?? ""}
+                        onChange={(event) => onSelectSlicerConverterFormat(event.target.value)}
                         className="sc-select"
                     >
-                        {visibleSlicerConverterVersions.map((version) => (
-                            <option key={version.id} value={version.id}>
-                                {version.name}
+                        {slicerConverterMatrix.map((format) => (
+                            <option key={format.id} value={format.id}>
+                                {format.name}
                             </option>
                         ))}
                     </select>
-                </>
-            ) : null}
+                </div>
+                <div className="sc-field">
+                    <label htmlFor="slicerConverterSuffix" className="sc-label">
+                        {t("export.suffix")}
+                    </label>
+                    <select
+                        id="slicerConverterSuffix"
+                        value={slicerConverterSelection?.suffix.id ?? ""}
+                        onChange={(event) => onSelectSlicerConverterSuffix(event.target.value)}
+                        className="sc-select"
+                    >
+                        {(slicerConverterSelection?.format.suffixes ?? []).map((suffix) => (
+                            <option key={suffix.id} value={suffix.id}>
+                                {suffix.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                {hasSlicerConverterVersionOptions ? (
+                    <div className="sc-field">
+                        <label htmlFor="slicerConverterVersion" className="sc-label">
+                            {t("export.version")}
+                        </label>
+                        <select
+                            id="slicerConverterVersion"
+                            value={slicerConverterSelection?.version.id ?? ""}
+                            onChange={(event) => onSelectSlicerConverterVersion(event.target.value)}
+                            className="sc-select"
+                        >
+                            {visibleSlicerConverterVersions.map((version) => (
+                                <option key={version.id} value={version.id}>
+                                    {version.name}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                ) : null}
+            </div>
         </div>
     );
 
@@ -155,7 +163,7 @@ export function ConvertPanel({
         <section id="convertCard" className="sc-inspector-panel">
             <div className={visible ? "sc-inspector-empty hidden" : "sc-inspector-empty"}>
                 <div className="sc-empty-mark">
-                    <ExportIcon />
+                    <ExportIcon size={20} />
                 </div>
                 <p className="sc-empty-title">{t("export.title")}</p>
                 <p className="sc-empty-copy">{t("export.empty")}</p>
@@ -184,6 +192,9 @@ export function ConvertPanel({
 
                 {exportWarning ? (
                     <p id="exportGeometryWarning" className="sc-warning">
+                        <span className="sc-warning-mark" aria-hidden="true">
+                            !
+                        </span>
                         {translateRuntimeMessage(t, exportWarning)}
                     </p>
                 ) : null}
@@ -196,8 +207,10 @@ export function ConvertPanel({
                     onClick={() => void onConvert()}
                     className="sc-primary-btn"
                 >
-                    <ConvertIcon />
-                    {t("export.convert")}
+                    <span className="sc-dial-action-mark">
+                        <ConvertIcon />
+                    </span>
+                    <span>{t("export.convert")}</span>
                 </button>
 
                 {showRetry ? (
@@ -206,7 +219,10 @@ export function ConvertPanel({
                     </button>
                 ) : null}
 
-                <div id="progressContainer" className={progress ? "sc-progress" : "sc-progress hidden"}>
+                <div
+                    id="progressContainer"
+                    className={`sc-progress${converting ? " is-running" : ""}${progress ? "" : " hidden"}`}
+                >
                     <div className="sc-progress-meta">
                         <span id="progressLabel">{translateRuntimeMessage(t, progress?.label ?? "Converting...")}</span>
                         <span id="progressPct">{progress ? `${progress.percent}%` : "0%"}</span>

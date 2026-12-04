@@ -29,7 +29,9 @@ export function ProjectLinks() {
                         aria-label={t(link.id === "github" ? "links.githubHelp" : `links.${link.id}`)}
                         title={t(`links.${link.id}`)}
                     >
-                        <LinkIcon />
+                        <span className="sc-settings-mark" aria-hidden="true">
+                            <LinkIcon />
+                        </span>
                         <span className="sc-project-link-label">{t(`links.${link.id}`)}</span>
                         <span className="sc-project-link-short">
                             {t(link.id === "github" ? "links.github" : `links.${link.id}Short`)}

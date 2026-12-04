@@ -42,7 +42,8 @@ describe("LayerViewport touch and visibility / 层图触摸与可见性", () => 
         vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
             clearRect() {},
             drawImage() {},
-            setTransform() {}
+            setTransform() {},
+            strokeRect() {}
         } as unknown as CanvasRenderingContext2D);
         let visible = true;
         vi.spyOn(canvas, "getBoundingClientRect").mockImplementation(() => ({
@@ -127,6 +128,7 @@ describe("LayerViewport touch and visibility / 层图触摸与可见性", () => 
             clearRect() {},
             drawImage() {},
             setTransform() {},
+            strokeRect() {},
             getImageData: read
         } as unknown as CanvasRenderingContext2D);
         const publish = vi.fn();

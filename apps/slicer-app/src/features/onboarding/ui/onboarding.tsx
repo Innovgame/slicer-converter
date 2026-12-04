@@ -30,7 +30,9 @@ export function Onboarding({
                 disabled={converting}
                 onClick={tour.startTour}
             >
-                <CircleHelp aria-hidden="true" />
+                <span className="sc-settings-mark" aria-hidden="true">
+                    <CircleHelp size={16} strokeWidth={1.5} />
+                </span>
                 <span className="sc-mobile-only">{t("onboarding.entry")}</span>
             </button>
             {tour.invitationVisible &&

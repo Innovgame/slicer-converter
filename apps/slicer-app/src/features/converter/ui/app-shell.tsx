@@ -3,7 +3,7 @@ import { FolderOpen, Info, Maximize, Minimize, SlidersHorizontal, X } from "luci
 
 import { useTranslation } from "../../../shared/i18n/i18n";
 import { VersionBadge } from "./version-badge";
-import { LayersIcon } from "./icons";
+import { BrandMarkIcon, LayersIcon } from "./icons";
 import { SettingsPanel } from "./settings-panel";
 import { useMobileWorkbench, type MobileWorkbenchSession } from "../model/use-mobile-workbench";
 
@@ -87,7 +87,7 @@ export function AppShell({
             <header className="sc-header">
                 <div className="sc-brand">
                     <div className="sc-brand-mark">
-                        <LayersIcon />
+                        <BrandMarkIcon />
                     </div>
                     <div className="sc-brand-copy">
                         <div className="sc-product-title">
@@ -96,8 +96,9 @@ export function AppShell({
                         </div>
                         <p
                             className={`${documentLoaded ? "sc-document-status is-loaded" : "sc-document-status"} sc-desktop-only`}
+                            title={documentLoaded ? documentStatus : undefined}
                         >
-                            {documentStatus}
+                            <span>{documentStatus}</span>
                         </p>
                         {session.isMobile && (
                             <div className="sc-mobile-file-navigation">
@@ -111,7 +112,7 @@ export function AppShell({
                                         else openDrawer("source", event.currentTarget);
                                     }}
                                 >
-                                    <FolderOpen aria-hidden="true" />
+                                    <FolderOpen aria-hidden="true" size={20} strokeWidth={1.5} />
                                 </button>
                                 <div className="sc-mobile-file-copy">
                                     <strong title={documentLoaded ? documentStatus : undefined}>
@@ -138,7 +139,7 @@ export function AppShell({
                                         disabled={chromeHidden}
                                         onClick={(event) => openDrawer("source", event.currentTarget)}
                                     >
-                                        <Info aria-hidden="true" />
+                                        <Info aria-hidden="true" size={20} strokeWidth={1.5} />
                                     </button>
                                 )}
                             </div>
@@ -165,7 +166,7 @@ export function AppShell({
                         onClick={() => session.setImmersive(true)}
                         hidden={chromeHidden}
                     >
-                        <Maximize aria-hidden="true" />
+                        <Maximize aria-hidden="true" size={20} strokeWidth={1.5} />
                     </button>
                     <button
                         ref={restoreRef}
@@ -177,7 +178,7 @@ export function AppShell({
                             canvasButtonRef.current?.focus();
                         }}
                     >
-                        <Minimize aria-hidden="true" />
+                        <Minimize aria-hidden="true" size={20} strokeWidth={1.5} />
                     </button>
                     <button
                         className="sc-mobile-export-fallback"
@@ -221,7 +222,7 @@ export function AppShell({
                 >
                     {sourceOpen && (
                         <button className="sc-drawer-close" aria-label={t("mobile.closePanel")} onClick={closeDrawer}>
-                            <X aria-hidden="true" />
+                            <X aria-hidden="true" size={20} strokeWidth={1.5} />
                         </button>
                     )}
                     {source}
@@ -237,7 +238,7 @@ export function AppShell({
                 >
                     {exportOpen && (
                         <button className="sc-drawer-close" aria-label={t("mobile.closePanel")} onClick={closeDrawer}>
-                            <X aria-hidden="true" />
+                            <X aria-hidden="true" size={20} strokeWidth={1.5} />
                         </button>
                     )}
                     {typeof inspector === "function" ? inspector(mobileSession) : inspector}
@@ -256,7 +257,7 @@ export function AppShell({
                         aria-controls="sc-preview-page"
                         onClick={() => session.selectTab("preview")}
                     >
-                        <LayersIcon />
+                        <LayersIcon size={20} />
                         <span>{t("mobile.preview")}</span>
                         {converting && <span className="sc-converting-dot" aria-label={t("progress.converting")} />}
                     </button>
@@ -266,7 +267,7 @@ export function AppShell({
                         aria-controls="sc-settings-page"
                         onClick={() => session.selectTab("settings")}
                     >
-                        <SlidersHorizontal aria-hidden="true" />
+                        <SlidersHorizontal aria-hidden="true" size={20} strokeWidth={1.5} />
                         <span>{t("mobile.settings")}</span>
                     </button>
                 </nav>

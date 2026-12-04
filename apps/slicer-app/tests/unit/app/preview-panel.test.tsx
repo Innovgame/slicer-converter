@@ -28,6 +28,75 @@ describe("PreviewPanel / 预览面板", () => {
         vi.useRealTimers();
     });
 
+    it("opens the file picker when the desktop empty preview is clicked / 点击桌面空态预览区打开文件选择器", () => {
+        const onBrowseFile = vi.fn();
+        render(
+            <PreviewPanel
+                parsedHeader={null}
+                selectedLayer={0}
+                previewImage={null}
+                onBrowseFile={onBrowseFile}
+                onPreviewLayerChange={vi.fn()}
+            />
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: "Layer preview, choose a slicer file" }));
+        expect(onBrowseFile).toHaveBeenCalledExactlyOnceWith();
+    });
+
+    it.each([
+        { name: "Enter", key: "Enter" },
+        { name: "Space", key: " " }
+    ])("opens the desktop file picker with $name / 桌面空态预览区按 $name 打开文件选择器", ({ key }) => {
+        const onBrowseFile = vi.fn();
+        render(
+            <PreviewPanel
+                parsedHeader={null}
+                selectedLayer={0}
+                previewImage={null}
+                onBrowseFile={onBrowseFile}
+                onPreviewLayerChange={vi.fn()}
+            />
+        );
+
+        const emptyPreview = screen.getByRole("button", { name: "Layer preview, choose a slicer file" });
+        expect(emptyPreview).toHaveAttribute("tabindex", "0");
+        expect(fireEvent.keyDown(emptyPreview, { key })).toBe(false);
+        fireEvent.keyDown(emptyPreview, { key, repeat: true });
+        expect(onBrowseFile).toHaveBeenCalledExactlyOnceWith();
+    });
+
+    it("opens the file picker once per mobile button or background click / 移动端按钮和空白区每次点击只打开一次文件选择器", () => {
+        const onBrowseFile = vi.fn();
+        const { container } = render(
+            <PreviewPanel
+                parsedHeader={null}
+                selectedLayer={0}
+                previewImage={null}
+                onBrowseFile={onBrowseFile}
+                onPreviewLayerChange={vi.fn()}
+                mobile={{
+                    isMobile: true,
+                    tab: "preview",
+                    drawer: null,
+                    immersive: false,
+                    selectTab: vi.fn(),
+                    openDrawer: vi.fn(),
+                    closeDrawer: vi.fn(),
+                    setImmersive: vi.fn()
+                }}
+            />
+        );
+
+        const emptyPreview = container.querySelector(".sc-slice-empty")!;
+        expect(emptyPreview).not.toHaveAttribute("role", "button");
+        expect(emptyPreview).not.toHaveAttribute("tabindex");
+        fireEvent.click(screen.getByRole("button", { name: "Open file" }));
+        expect(onBrowseFile).toHaveBeenCalledTimes(1);
+        fireEvent.click(emptyPreview);
+        expect(onBrowseFile).toHaveBeenCalledTimes(2);
+    });
+
     it("commits mobile horizontal layer input / 提交移动端横向图层输入", () => {
         const onPreviewLayerChange = vi.fn(async () => undefined);
         const { container } = render(

@@ -43,20 +43,15 @@ export function FileSummaryCard({ sourceFile, parsedHeader, onFileSelect, inputR
         importableExtensions.length > 0
             ? t("source.supports", { extensions: importableExtensions.join(", ") })
             : t("source.loadingFormats");
-    const layerCount = parsedHeader ? parsedHeader.layers.length : null;
-
     return (
-        <section className="sc-source-panel">
-            <header className="sc-panel-header">
-                <span aria-hidden="true" className="sc-panel-mark">
-                    <FileIcon />
-                </span>
-                <h2>{t("source.title")}</h2>
-                {layerCount !== null ? (
-                    <span className="sc-panel-meta">{t("source.layerCount", { count: layerCount })}</span>
-                ) : null}
-            </header>
-            <div className="sc-panel-body">
+        <section className={fileInfoVisible ? "sc-source-panel is-loaded" : "sc-source-panel"}>
+            <div className="sc-source-input">
+                <header className="sc-panel-header">
+                    <span aria-hidden="true" className="sc-panel-mark">
+                        <FileIcon />
+                    </span>
+                    <h2>{t("source.title")}</h2>
+                </header>
                 <div
                     id="dropZone"
                     role="button"
@@ -94,13 +89,13 @@ export function FileSummaryCard({ sourceFile, parsedHeader, onFileSelect, inputR
                             void onFileSelect(file);
                         }
                     }}
-                    className={dropZoneClass(dragging, sourceFile !== null)}
+                    className={dropZoneClass(dragging, fileInfoVisible)}
                 >
                     <span aria-hidden="true" className="sc-dropzone-mark">
                         <UploadIcon />
                     </span>
                     <p className="sc-dropzone-title">
-                        {dragging ? t("source.release") : sourceFile ? t("source.replace") : t("source.drop")}
+                        {dragging ? t("source.release") : fileInfoVisible ? t("source.replace") : t("source.drop")}
                     </p>
                     <p className="sc-dropzone-copy" title={supportText}>
                         {supportText}
@@ -120,27 +115,36 @@ export function FileSummaryCard({ sourceFile, parsedHeader, onFileSelect, inputR
                         }}
                     />
                 </div>
-
-                <div id="fileInfo" className={fileInfoVisible ? "sc-file-info" : "sc-file-info hidden"}>
-                    <dl>
+            </div>
+            <div id="fileInfo" className={fileInfoVisible ? "sc-file-info" : "sc-file-info hidden"}>
+                <dl>
+                    <div className="sc-file-layers">
+                        <dt>{t("source.layers")}</dt>
+                        <dd id="fileLayers">{parsedHeader?.layers.length ?? "-"}</dd>
+                    </div>
+                    <div className="sc-file-format">
+                        <dt className="sc-sr">{t("common.format")}</dt>
+                        <dd id="fileFormat">{parsedHeader?.format.toUpperCase() ?? "-"}</dd>
+                    </div>
+                    <div className="sc-file-detail">
                         <dt>{t("source.file")}</dt>
                         <dd id="fileName" title={sourceFile?.name}>
-                            {sourceFile?.name ?? "-"}
+                            <span>{sourceFile?.name ?? "-"}</span>
                         </dd>
-                        <dt>{t("source.size")}</dt>
-                        <dd id="fileSize">{sourceFile ? formatBytes(sourceFile.size) : "-"}</dd>
-                        <dt>{t("common.format")}</dt>
-                        <dd id="fileFormat">{parsedHeader?.format.toUpperCase() ?? "-"}</dd>
+                    </div>
+                    <div className="sc-file-detail">
                         <dt>{t("source.resolution")}</dt>
                         <dd id="fileRes">
                             {metadata ? `${metadata.resolution_x || "?"} × ${metadata.resolution_y || "?"}` : "-"}
                         </dd>
-                        <dt>{t("source.layers")}</dt>
-                        <dd id="fileLayers">{parsedHeader?.layers.length ?? "-"}</dd>
-                    </dl>
-                    <div id="thumbnailContainer" ref={thumbnailContainerRef} className="sc-thumbnail hidden">
-                        <canvas id="thumbnailCanvas" ref={thumbnailCanvasRef} />
                     </div>
+                    <div className="sc-file-detail">
+                        <dt>{t("source.size")}</dt>
+                        <dd id="fileSize">{sourceFile ? formatBytes(sourceFile.size) : "-"}</dd>
+                    </div>
+                </dl>
+                <div id="thumbnailContainer" ref={thumbnailContainerRef} className="sc-thumbnail hidden">
+                    <canvas id="thumbnailCanvas" ref={thumbnailCanvasRef} />
                 </div>
             </div>
         </section>
